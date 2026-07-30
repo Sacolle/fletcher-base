@@ -110,7 +110,7 @@ void Model(const int st, const int iSource, const float dtOutput, const int enab
 #endif
 
     tSim=it*dt;
-    if (tSim >= tOut && enableIO) {
+    if((tSim >= tOut) && enableIO) {
       // printf("n_out: %d\n", nOut);
 
       DRIVER_Update_pointers(sx,sy,sz,pc);
@@ -128,7 +128,9 @@ void Model(const int st, const int iSource, const float dtOutput, const int enab
   }
 
   // close binary output file before measuring time to include total io time
-  CloseSliceFile(sPtr);
+  if(enableIO){
+     CloseSliceFile(sPtr);
+  }
 
   uint64_t stamp2 = get_timestamp_ns();
 
@@ -159,36 +161,37 @@ void Model(const int st, const int iSource, const float dtOutput, const int enab
   printf ("MSamples/s %lf\n", MSamples);
   printf ("Memory High Water Mark is %ld %s\n",HWM, HWMUnit);
 
-  printf("original,%s,%d,%d,%d,%d,%.2f,%.2f,%.2f,%f,%f,%lu,%lu,%lf,%lf,%.0lf\n", 
-          sPtr->fName, sx - 2*bord - 2*absorb, sy - 2*bord - 2*absorb, sz - 2*bord - 2*absorb, absorb, dx, dy, dz, dt, st*dt, 
-          stamp1, stamp2, walltime, execution_time, MSamples);
 
   // Dump Execution Metrics in CSV
-  
-  FILE *fr=NULL;
-  const char fName[]="Report.csv";
-  fr=fopen(fName,"w");
+  if(enableIO){
+	  printf("original,%s,%d,%d,%d,%d,%.2f,%.2f,%.2f,%f,%f,%lu,%lu,%lf,%lf,%.0lf\n", 
+		  sPtr->fName, sx - 2*bord - 2*absorb, sy - 2*bord - 2*absorb, sz - 2*bord - 2*absorb, absorb, dx, dy, dz, dt, st*dt, 
+		  stamp1, stamp2, walltime, execution_time, MSamples);
+	  FILE *fr=NULL;
+	  const char fName[]="Report.csv";
+	  fr=fopen(fName,"w");
 
-  // report problem size
+	  // report problem size
 
-  ReportProblemSizeCSV(sx, sy, sz,
-		       bord, st, 
-		       fr);
+	  ReportProblemSizeCSV(sx, sy, sz,
+			       bord, st, 
+			       fr);
 
-  // report collected metrics
+	  // report collected metrics
 
-  ReportMetricsCSV(walltime, MSamples,
-		   HWM, HWMUnit, fr);
-  
-  // report PAPI metrics
+	  ReportMetricsCSV(walltime, MSamples,
+			   HWM, HWMUnit, fr);
+	  
+	  // report PAPI metrics
 
 #ifdef PAPI
-  ReportRawCountersCSV (values, fr);
+	  ReportRawCountersCSV (values, fr);
 #endif
-  
-  fclose(fr);
+	  
+	  fclose(fr);
 
-  fflush(stdout);
+	  fflush(stdout);
+  } 
 
 
   // DRIVER_Finalize deallocate data, clean-up things etc 

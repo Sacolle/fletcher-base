@@ -301,6 +301,7 @@ int main(int argc, char** argv) {
   int izEnd=sz-1;
 
   SlicePtr sPtr;
+  if(enableIO){
   sPtr=OpenSliceFile(ixStart, ixEnd,
 		     iyStart, iyEnd,
 		     izStart, izEnd,
@@ -312,6 +313,8 @@ int main(int argc, char** argv) {
   DumpSlicePtr(sPtr);
   //  DumpSliceSummary(sx,sy,sz,sPtr,dt,it,pc,0);
 #endif
+  
+  }
   
   // Model do:
   // - Initialize

@@ -12,7 +12,7 @@
     outputs = { self, nixpkgs, old-nixpkgs, nix-gl-host }: 
     let 
         system = "x86_64-linux";
-        pkgs = import nixpkgs { inherit system; };
+        pkgs = import nixpkgs { inherit system; config.allowUnfree = true; };
         old-pkgs = import old-nixpkgs { inherit system; config.allowUnfree = true; };
 
         fletcher = pkgs.callPackage ./fletcher-base.nix {
@@ -29,7 +29,16 @@
             inherit fletcher;
         };
         devShells.${system} = {
-            test = pkgs.mkShell { buildInputs = [ fletcher  pkgs.gdb nixglhost ]; };
+            test = pkgs.mkShell { 
+		buildInputs = [ 
+		    fletcher  
+		    pkgs.gdb 
+		    nixglhost 
+		    pkgs.cudaPackages_13.nsight_compute
+		    pkgs.cudaPackages_13.cuda_sanitizer_api
+		    pkgs.cudaPackages_13.cuda_gdb
+		]; 
+	    };
         };
     };
 }

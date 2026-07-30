@@ -3,17 +3,19 @@
 
     inputs = {
         nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-26.05";
-	      nix-gl-host = {
-          url = "github:numtide/nix-gl-host";
-          inputs.nixpkgs.follows = "nixpkgs";
+        nix-gl-host = {
+            url = "github:numtide/nix-gl-host";
+            inputs.nixpkgs.follows = "nixpkgs";
         };
         old-nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-24.11";
+	flake-utils.url = "github:numtide/flake-utils";
     };
-    outputs = { self, nixpkgs, old-nixpkgs, nix-gl-host }: 
+    outputs = { self, nixpkgs, old-nixpkgs, nix-gl-host, flake-utils }: 
+    flake-utils.lib.eachSystem [ "x86_64-linux" "aarch64-linux" ] (system:
     let 
-        system = "x86_64-linux";
-        pkgs = import nixpkgs { inherit system; config.allowUnfree = true; };
-        old-pkgs = import old-nixpkgs { inherit system; config.allowUnfree = true; };
+        config = { inherit system; config.allowUnfree = true; };
+        pkgs = import nixpkgs config;
+        old-pkgs = import old-nixpkgs config;
 
         fletcher = pkgs.callPackage ./fletcher-base.nix {
             stdenv = old-pkgs.gcc12Stdenv;
@@ -24,11 +26,11 @@
         nixglhost = nix-gl-host.defaultPackage.${system};
     in
     {
-        packages.${system} = {
+        packages = {
             default = fletcher;
             inherit fletcher;
         };
-        devShells.${system} = {
+        devShells = {
             test = pkgs.mkShell { 
 		buildInputs = [ 
 		    fletcher  
@@ -40,5 +42,5 @@
 		]; 
 	    };
         };
-    };
+    });
 }

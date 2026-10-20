@@ -23,7 +23,7 @@ void OPENMP_Propagate(int sx, int sy, int sz, int bord,
     // including absortion zone
     
     
-#pragma omp for
+#pragma omp for schedule(runtime)
     for (int iz=bord; iz<sz-bord; iz++) {
       for (int iy=bord; iy<sy-bord; iy++) {
 	for (int ix=bord; ix<sx-bord; ix++) {

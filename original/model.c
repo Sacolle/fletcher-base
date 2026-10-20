@@ -95,9 +95,12 @@ void Model(const int st, const int iSource, const float dtOutput, const int enab
 #endif
 
     const double t0=wtime();
+    printf("Iter %d, comp_start: %lf\n", it, t0);
     DRIVER_Propagate(  sx,   sy,   sz,   bord,
 		       dx,   dy,   dz,   dt,   it,
 		       pp,    pc,    qp,    qc);
+    const double t1=wtime();
+    printf("Iter %d, comp_end: %lf\n", it, t1);
 
     SwapArrays(&pp, &pc, &qp, &qc);
     walltime+=wtime()-t0;
@@ -116,8 +119,11 @@ void Model(const int st, const int iSource, const float dtOutput, const int enab
       DRIVER_Update_pointers(sx,sy,sz,pc);
 
        double dd1 = wtime();
+      printf("Iter %d, io_start: %lf\n", it, dd1);
       DumpSliceFile_Nofor(sx,sy,sz,pc,sPtr);
-      tdt+=wtime()-dd1;
+      const double dd2 = wtime();
+      printf("Iter %d, io_end: %lf\n", it, dd2);
+      tdt+=dd2-dd1;
 
       tOut=(++nOut)*dtOutput;
 #ifdef _DUMP

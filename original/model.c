@@ -133,8 +133,14 @@ void Model(const int st, const int iSource, const float dtOutput, const int enab
     }
   }
 
-  // close binary output file before measuring time to include total io time
+  // sync and close binary output file before measuring time to include total io time
   if(enableIO){
+     const double ds1 = wtime();
+     printf("Final sync_start: %lf\n", ds1);
+     SyncSliceFile(sPtr);
+     const double ds2 = wtime();
+     printf("Final sync_end: %lf\n", ds2);
+     tdt+=ds2-ds1;
      CloseSliceFile(sPtr);
   }
 

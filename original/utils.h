@@ -3,6 +3,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <stddef.h>
 #include <math.h>
 #include <string.h>
 #include "map.h"
@@ -42,7 +43,19 @@ typedef struct tsection {
   float dz;
   float dt;
   FILE *fpHead;
-  FILE *fpBinary;
+  // binary file, written with O_DIRECT: the data does not pass through the page cache
+  int fdBinary;
+  // alignment of the address, offset and size of a write, 1 if the file is not written with O_DIRECT
+  size_t alignment;
+  // bytes already written to the file (always aligned), where the next write goes
+  size_t offset;
+  // bytes appended to the file, without the padding of the last write
+  size_t bytes;
+  // O_DIRECT needs aligned writes, the arrays are copied to this aligned buffer before written.
+  // the bytes of a frame that do not complete an aligned write stay in it, for the next frame
+  void *buffer;
+  size_t bufferSize;
+  size_t bufferFill;
   char fName[128];
   char fNameHeader[128];
   char fNameBinary[128];
@@ -73,6 +86,13 @@ void DumpSliceFile(int sx, int sy, int sz,
 
 void DumpSliceFile_Nofor(int sx, int sy, int sz,
 		   float *arrP, SlicePtr p);
+
+
+// SyncSliceFile: writes the bytes still in the buffer and fsyncs the binary file,
+// so everything appended so far is on the storage when it returns
+
+
+void SyncSliceFile(SlicePtr p);
 
 
 // CloseSliceFile: close file in RFS format that has been continuously appended

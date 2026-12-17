@@ -70,17 +70,17 @@ void Model(const int st, const int iSource, const float dtOutput, const int enab
 #include "precomp.h"
 #undef MODEL_INITIALIZE
 
+  double walltime=0.0;
+  double tdt=0.0;
+  uint64_t stamp1 = get_timestamp_ns();
+
   // DRIVER_Initialize initialize target, allocate data etc
   DRIVER_Initialize(sx,   sy,   sz,   bord,
 		      dx,  dy,  dz,  dt,
 		      vpz,    vsv,    epsilon,    delta,
 		      phi,    theta,
 		      pp,    pc,    qp,    qc);
-
   
-  double walltime=0.0;
-  double tdt=0.0;
-  uint64_t stamp1 = get_timestamp_ns();
 
     //printf("total %d\n", st);
   for (int it=1; it<=st; it++) {
